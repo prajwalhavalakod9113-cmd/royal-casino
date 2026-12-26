@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royal Casino Live</title>
+<style>
+body {
+  margin:0;
+  background:#090909;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+}
+header {
+  padding:25px;
+  color:#e2bd61;
+  border-bottom:2px solid #c9a33b;
+}
+.panel {
+  margin:20px;
+  padding:18px;
+  background:#191919;
+  border:1px solid #806324;
+  border-radius:14px;
+}
+input,select,button {
+  width:90%;
+  padding:13px;
+  margin:8px;
+  border-radius:7px;
+  border:0;
+  box-sizing:border-box;
+}
+button {
+  background:#d4af37;
+  font-weight:bold;
+}
+.video {
+  width:100%;
+  min-height:220px;
+  background:#000;
+  border-radius:10px;
+}
+.status {
+  color:#e2bd61;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h2>ROYAL CASINO</h2>
+<p>LIVE DEALER ROOM</p>
+</header>
+
+<div class="panel">
+<h3>Connection Settings</h3>
+
+<input id="appId" placeholder="Agora App ID">
+
+<input id="channel" value="royal-live-demo"
+placeholder="Channel Name">
+
+<input id="uid" type="number" value="1001"
+placeholder="UID">
+
+<input id="token" type="password"
+placeholder="Temporary Token">
+
+<select id="role">
+<option value="host">Dealer / Host</option>
+<option value="audience">Viewer / Audience</option>
+</select>
+
+<button id="join">JOIN LIVE ROOM</button>
+<p id="status" class="status">Not Connected</p>
+</div>
+
+<div class="panel">
+<h3>Dealer Camera / Live Video</h3>
+<div id="local-player" class="video"></div>
+</div>
+
+<div class="panel">
+<h3>Audience Live Video</h3>
+<div id="remote-player" class="video"></div>
+</div>
+
+<div class="panel">
+<button id="camera">CAMERA ON / OFF</button>
+<button id="mic">MIC ON / OFF</button>
+<button id="leave">LEAVE ROOM</button>
+</div>
+
+<p>Virtual entertainment only. No cash wagering.</p>
+
+<a href="index.html" style="color:#d4af37">
+BACK TO HOME
+</a>
+
+<script type="module">
+import AgoraRTC from 'agora-rtc-sdk-ng';
+
+let client;
+let micTrack;
+let cameraTrack;
+
+const status = document.getElementById('status');
+
+document.getElementById('join').onclick = async () => {
+ try {
+  const appId = document.getElementById('appId').value.trim();
+  const channel = document.getElementById('channel').value.trim();
+  const uid = Number(document.getElementById('uid').value);
+  const token = document.getElementById('token').value.trim();
+  const role = document.getElementById('role').value;
+
+  if (!appId || !channel || !token || !uid) {
+   alert('Enter App ID, Channel, UID and Token');
+   return;
+  }
+
+  status.textContent = 'Connecting...';
+
+  client = AgoraRTC.createClient({
+   mode:'live',
+   codec:'vp8'
+  });
+if (role === 'host') {
+  const viewers = new Set();
+
+  const countBox = document.createElement('h3');
+  countBox.textContent = '👥 Watching Live: 0';
+  status.parentElement.appendChild(countBox);
+
+  client.on('user-joined', (user) => {
+    viewers.add(user.uid);
+    countBox.textContent =
+      '👥 Watching Live: ' + viewers.size;
+  });
+
+  client.on('user-left', (user) => {
+    viewers.delete(user.uid);
+    countBox.textContent =
+      '👥 Watching Live: ' + viewers.size;
+  });
+}
+
+  client.on('user-published', async (user, mediaType) => {
+   await client.subscribe(user, mediaType);
+
+   if (mediaType === 'video') {
+    user.videoTrack.play('remote-player');
+   }
+
+   if (mediaType === 'audio') {
+    user.audioTrack.play();
+   }
+  });
+
+  client.on('user-unpublished', () => {
+   document.getElementById('remote-player').innerHTML = '';
+  });
+
+  await client.setClientRole(role);
+
+  await client.join(appId, channel, token, uid);
+
+  if (role === 'host') {
+   micTrack = await AgoraRTC.createMicrophoneAudioTrack();
+   cameraTrack = await AgoraRTC.createCameraVideoTrack();
+
+   cameraTrack.play('local-player');
+
+   await client.publish([micTrack, cameraTrack]);
+
+   status.textContent = 'DEALER LIVE';
+  } else {
+   status.textContent = 'WATCHING LIVE';
+  }
+
+ } catch(error) {
+  console.error(error);
+  status.textContent = 'Connection Error: ' + error.message;
+ }
+};
+
+document.getElementById('camera').onclick = async () => {
+ if (cameraTrack) {
+  await cameraTrack.setEnabled(!cameraTrack.enabled);
+ }
+};
+
+document.getElementById('mic').onclick = async () => {
+ if (micTrack) {
+  await micTrack.setEnabled(!micTrack.enabled);
+ }
+};
+
+document.getElementById('leave').onclick = async () => {
+ if (micTrack) {
+  micTrack.stop();
+  micTrack.close();
+  micTrack = null;
+ }
+ if (cameraTrack) {
+  cameraTrack.stop();
+  cameraTrack.close();
+  cameraTrack = null;
+ }
+ if (client) {
+  await client.leave();
+  client = null;
+ }
+ document.getElementById('local-player').innerHTML = '';
+ document.getElementById('remote-player').innerHTML = '';
+ status.textContent = 'Disconnected';
+};
+</script>
+
+</body>
+</html>
+/* ROYAL GOLD DESIGN */
+body {
+  background: radial-gradient(circle, #24200f, #050505);
+  color: #f5e6b0;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: linear-gradient(135deg, #171000, #3a2900);
+  color: #ffd700;
+  padding: 24px 10px;
+  border-bottom: 2px solid #d4af37;
+  text-shadow: 0 0 10px #d4af37;
+}
+
+.panel {
+  background: linear-gradient(145deg, #1c1a12, #090909);
+  border: 1px solid #d4af37;
+  border-radius: 16px;
+  box-shadow: 0 0 15px #80632455;
+}
+
+.video {
+  border: 2px solid #d4af37;
+  border-radius: 14px;
+  background: #000;
+  box-shadow: 0 0 12px #d4af3755;
+}
+
+button {
+  background: linear-gradient(135deg, #ffe08a, #b8860b);
+  color: #160f00;
+  border: 1px solid #ffe08a;
+  border-radius: 10px;
+  padding: 14px;
+  font-weight: bold;
+}
+
+input, select {
+  background: #111;
+  color: #fff0c0;
+  border: 1px solid #a88732;
+  border-radius: 8px;
+}
+
+.status {
+  color: #ffd700;
+  font-weight: bold;
+
+

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royal Casino</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:#fff;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 15px;text-align:center;
+ background:#15120b;border-bottom:2px solid #c9a33b;
+}
+h1{color:#e2bd61;letter-spacing:3px;margin:5px}
+header p{color:#aaa;font-size:12px}
+.balance{
+ margin:18px;padding:18px;
+ background:#211b0e;border:1px solid #c9a33b;
+ border-radius:12px;text-align:center;
+}
+.balance strong{display:block;color:#e2bd61;font-size:25px}
+h2{color:#e2bd61;margin:22px 17px 12px}
+.games{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:13px;padding:12px;
+}
+.game{
+ background:#191919;border:1px solid #806324;
+ border-radius:12px;padding:22px 8px;
+ text-align:center;
+}
+.game .emoji{font-size:38px}
+.game h3{font-size:15px;color:#e2bd61}
+.game button{
+ background:#c9a33b;border:0;border-radius:6px;
+ padding:10px 15px;font-weight:bold;
+}
+footer{
+ text-align:center;color:#888;padding:25px;
+ font-size:12px;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>ROYAL CASINO</h1>
+<p>LIVE ENTERTAINMENT EXPERIENCE</p>
+</header>
+
+<div class="balance">
+<p>YOUR VIRTUAL POINTS</p>
+<strong>1,000</strong>
+<small>Free entertainment points</small>
+</div>
+
+<h2>LIVE GAME ROOMS</h2>
+
+<div class="games">
+<div class="game">
+<div class="emoji">🃏</div>
+<h3>ANDAR BAHAR</h3>
+<button onclick="openGame('Andar Bahar')">OPEN ROOM</button>
+</div>
+
+<div class="game">
+<div class="emoji">🐯</div>
+<h3>TIGER VS DRAGON</h3>
+<button onclick="openGame('Tiger vs Dragon')">OPEN ROOM</button>
+</div>
+
+<div class="game">
+<div class="emoji">♠️</div>
+<h3>BACCARAT</h3>
+<button onclick="openGame('Baccarat')">OPEN ROOM</button>
+</div>
+
+<div class="game">
+<div class="emoji">🎡</div>
+<h3>ROULETTE</h3>
+<button onclick="openGame('Roulette')">OPEN ROOM</button>
+</div>
+</div>
+
+<footer>
+ROYAL CASINO<br>
+Virtual entertainment only. No cash wagering.
+</footer>
+
+<script>
+function openGame(name){
+ location.href='room.html?game='+encodeURIComponent(name);
+}
+</script>
+</body>
+</html>
