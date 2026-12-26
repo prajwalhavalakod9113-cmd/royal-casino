@@ -34,9 +34,10 @@ jobs:
       - name: Build web app
         run: npx vite build
 
-      - name      - name: Add Android platform
+      - name: Add Android platform
         run: npx cap add android
-             : Sync Android
+
+      - name: Sync Android
         run: npx cap sync android
 
       - name: Build APK
@@ -44,6 +45,8 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
